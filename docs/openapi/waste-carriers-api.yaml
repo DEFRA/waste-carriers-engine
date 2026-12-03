@@ -1,0 +1,109 @@
+openapi: 3.0.3
+info:
+  title: Waste Carriers Registration API
+  version: 1.0.0
+  description: |
+    Read waste carrier registration data held by the Register as a waste carrier service.
+servers:
+  - url: /fo/api/v1
+security:
+  - bearerAuth: []
+paths:
+  /registrations/{reg_identifier}:
+    get:
+      summary: Get a registration
+      description: |
+        Returns selected details of an upper or lower tier waste carrier registration.
+      operationId: getRegistration
+      parameters:
+        - name: reg_identifier
+          in: path
+          required: true
+          description: |
+            The registration number. Upper tier numbers start with `CBDU`,
+            lower tier numbers start with `CBDL`.
+          schema:
+            type: string
+          example: CBDU1234
+      responses:
+        "200":
+          description: The registration was found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Registration"
+        "401":
+          description: The bearer token is missing or invalid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: No registration exists with this registration number.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    Registration:
+      type: object
+      required:
+        - reg_identifier
+        - tier
+        - status
+      properties:
+        reg_identifier:
+          type: string
+          description: The registration number.
+          example: CBDU1234
+        tier:
+          type: string
+          description: "The registration tier: `UPPER` or `LOWER`."
+          example: UPPER
+          enum:
+            - UPPER
+            - LOWER
+        status:
+          type: string
+          description: |
+            The current status of the registration: `PENDING`, `ACTIVE`,
+            `REVOKED`, `REFUSED`, `EXPIRED` or `INACTIVE`.
+          example: ACTIVE
+          enum:
+            - PENDING
+            - ACTIVE
+            - REVOKED
+            - REFUSED
+            - EXPIRED
+            - INACTIVE
+        company_name:
+          type: string
+          nullable: true
+          description: |
+            The business or organisation name given by the carrier. For upper
+            tier limited companies, limited liability partnerships and sole
+            traders this is an optional trading name, so may be null.
+        registered_company_name:
+          type: string
+          nullable: true
+          description: |
+            The company name registered with Companies House. May be null,
+            for example for business types not registered with Companies House.
+        expires_on:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the registration expires. Null for lower tier registrations, which do not expire.
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          description: A description of the error.
