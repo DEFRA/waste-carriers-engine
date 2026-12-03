@@ -21,6 +21,12 @@ module WasteCarriersEngine
       g.helper false
     end
 
+    config.app_middleware.use Rack::Static,
+                              urls: ["/fo/api/v1/docs"],
+                              root: File.expand_path("../../public", __dir__),
+                              index: "index.html",
+                              cascade: true
+
     config.autoload_paths << "#{config.root}/app/forms/concerns"
     config.autoload_paths << "#{config.root}/app/services/concerns"
 

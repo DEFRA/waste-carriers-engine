@@ -1,0 +1,171 @@
+openapi: 3.0.3
+info:
+  title: Waste Carriers Registration API
+  version: 1.0.0
+  description: |
+    Read waste carrier registration data held by the Register as a waste carrier service,
+    and update a registration's CaT status.
+servers:
+  - url: /fo/api/v1
+security:
+  - bearerAuth: []
+paths:
+  /registrations/{reg_identifier}:
+    get:
+      summary: Get a registration
+      description: |
+        Returns selected details of an upper or lower tier waste carrier registration.
+      operationId: getRegistration
+      parameters:
+        - name: reg_identifier
+          in: path
+          required: true
+          description: |
+            The registration number. Upper tier numbers start with `CBDU`,
+            lower tier numbers start with `CBDL`.
+          schema:
+            type: string
+          example: CBDU1234
+      responses:
+        "200":
+          description: The registration was found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Registration"
+        "401":
+          description: The bearer token is missing or invalid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: No registration exists with this registration number.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /registrations/{reg_identifier}/cat_status:
+    patch:
+      summary: Update a registration's CaT status
+      description: |
+        Updates a registration according to the status of its CaT application.
+
+        Send a JSON body with the application status (see the `CatStatusUpdate` schema):
+
+            { "application_status": "PENDING" }
+
+        - `GRANTED`: expires the registration. Returns an error if the registration has already expired.
+        - `PENDING`: flags the registration as CaT pending. The registration stays in effect until
+          an update with `GRANTED` or `REFUSED` is received. Returns an error if the registration
+          has already expired or is already flagged.
+        - `REFUSED`: if the registration is flagged as CaT pending, removes the flag, and the
+          registration is then subject to normal expiry rules. Otherwise does nothing.
+
+        TBC: the success response, the status code for the errors above, and how expiry is applied.
+      operationId: updateCatStatus
+      parameters:
+        - name: reg_identifier
+          in: path
+          required: true
+          description: |
+            The registration number. Upper tier numbers start with `CBDU`,
+            lower tier numbers start with `CBDL`.
+          schema:
+            type: string
+          example: CBDU1234
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CatStatusUpdate"
+      responses:
+        "401":
+          description: The bearer token is missing or invalid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: No registration exists with this registration number.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    Registration:
+      type: object
+      required:
+        - reg_identifier
+        - tier
+        - status
+      properties:
+        reg_identifier:
+          type: string
+          description: The registration number.
+          example: CBDU1234
+        tier:
+          type: string
+          description: "The registration tier: `UPPER` or `LOWER`."
+          example: UPPER
+          enum:
+            - UPPER
+            - LOWER
+        status:
+          type: string
+          description: |
+            The current status of the registration: `PENDING`, `ACTIVE`,
+            `REVOKED`, `REFUSED`, `EXPIRED` or `INACTIVE`.
+          example: ACTIVE
+          enum:
+            - PENDING
+            - ACTIVE
+            - REVOKED
+            - REFUSED
+            - EXPIRED
+            - INACTIVE
+        company_name:
+          type: string
+          nullable: true
+          description: |
+            The business or organisation name given by the carrier. For upper
+            tier limited companies, limited liability partnerships and sole
+            traders this is an optional trading name, so may be null.
+        registered_company_name:
+          type: string
+          nullable: true
+          description: |
+            The company name registered with Companies House. May be null,
+            for example for business types not registered with Companies House.
+        expires_on:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the registration expires. Null for lower tier registrations, which do not expire.
+    CatStatusUpdate:
+      type: object
+      required:
+        - application_status
+      properties:
+        application_status:
+          type: string
+          description: "The status of the CaT application: `GRANTED`, `PENDING` or `REFUSED`."
+          example: PENDING
+          enum:
+            - GRANTED
+            - PENDING
+            - REFUSED
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          description: A description of the error.
