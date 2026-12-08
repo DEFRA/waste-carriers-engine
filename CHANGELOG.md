@@ -455,6 +455,7 @@
 
 **Fixed bugs:**
 
+- \[RUBY-4484\] Prevent DocumentNotFound error in Order\#govpay\_status [\#1788](https://github.com/DEFRA/waste-carriers-engine/pull/1788) ([tobyprivett](https://github.com/tobyprivett))
 - \[RUBY-4419\] Remove branch reference for defra\_ruby\_template in Gemfile and lock [\#1746](https://github.com/DEFRA/waste-carriers-engine/pull/1746) ([jjromeo](https://github.com/jjromeo))
 - \[RUBY-4385\] Refactor address line assignment to preserve flat details [\#1742](https://github.com/DEFRA/waste-carriers-engine/pull/1742) ([brujeo](https://github.com/brujeo))
 - Fix/ruby 4317 wcr govpay investigate callback errors [\#1718](https://github.com/DEFRA/waste-carriers-engine/pull/1718) ([brujeo](https://github.com/brujeo))
@@ -757,6 +758,12 @@
 
 **Merged pull requests:**
 
+- Gem updates [\#1797](https://github.com/DEFRA/waste-carriers-engine/pull/1797) ([tobyprivett](https://github.com/tobyprivett))
+- Bump websocket-driver from 0.9.0 to 0.9.1 [\#1792](https://github.com/DEFRA/waste-carriers-engine/pull/1792) ([dependabot[bot]](https://github.com/apps/dependabot))
+- Bump mongoid-locker from 2.3.0 to 2.3.1 [\#1791](https://github.com/DEFRA/waste-carriers-engine/pull/1791) ([dependabot[bot]](https://github.com/apps/dependabot))
+- Bump addressable from 2.9.2 to 2.10.0 [\#1790](https://github.com/DEFRA/waste-carriers-engine/pull/1790) ([dependabot[bot]](https://github.com/apps/dependabot))
+- \[RUBY-4610\] Upgrade to Ruby 4 [\#1789](https://github.com/DEFRA/waste-carriers-engine/pull/1789) ([tobyprivett](https://github.com/tobyprivett))
+- Update CHANGELOG [\#1787](https://github.com/DEFRA/waste-carriers-engine/pull/1787) ([tobyprivett](https://github.com/tobyprivett))
 - \[RUBY-4602\] Update to ruby 3.4.13 [\#1786](https://github.com/DEFRA/waste-carriers-engine/pull/1786) ([tobyprivett](https://github.com/tobyprivett))
 - Bump defra\_ruby\_email from 1.3.0 to 1.3.1 [\#1785](https://github.com/DEFRA/waste-carriers-engine/pull/1785) ([dependabot[bot]](https://github.com/apps/dependabot))
 - Chore/dependabot defra ruby [\#1784](https://github.com/DEFRA/waste-carriers-engine/pull/1784) ([PaulDoyle-EA](https://github.com/PaulDoyle-EA))
