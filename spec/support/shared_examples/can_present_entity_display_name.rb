@@ -5,6 +5,7 @@ RSpec.shared_examples "Can present entity display name" do |factory:|
   subject { registration.entity_display_name }
 
   include_context "with a sample registration with defaults", factory
+
   let(:registration) { resource }
 
   let(:upper_tier) { WasteCarriersEngine::Registration::UPPER_TIER }

@@ -9,6 +9,7 @@ module WasteCarriersEngine
     include_context "with a sample registration with defaults", :registration do
       let(:registration_type) { "carrier_broker_dealer" }
     end
+
     let(:registration) { resource }
 
     describe "calling root model attributes" do
