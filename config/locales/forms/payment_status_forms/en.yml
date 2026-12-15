@@ -1,0 +1,11 @@
+en:
+  waste_carriers_engine:
+    payment_status_forms:
+      new:
+        title: Open Padlock in Storm to process this payment
+        heading: Open Padlock in Storm to process this payment
+        instructions: Once the payment has come through, click 'Get payment status' below.
+        check_button: Get payment status
+        cancel_button: Cancel payment
+      check:
+        pending: The payment has not come through yet. Wait for the caller to finish entering their card details in Padlock, then get the payment status again.
