@@ -17,6 +17,10 @@ gem "defra_ruby_template", "~> 6.4"
 
 gem "mongo_session_store"
 
+gem "defra_ruby_padlock",
+    git: "https://github.com/DEFRA/defra-ruby-padlock",
+    branch: "main"
+
 gem "matrix", "~> 0.4.2"
 
 gem "secure_headers", "~> 7.3.0"

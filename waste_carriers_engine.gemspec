@@ -53,6 +53,8 @@ Gem::Specification.new do |s|
 
   s.add_dependency "defra_ruby_govpay"
 
+  s.add_dependency "defra_ruby_padlock"
+
   # defra_ruby_alert is a gem we created to manage airbrake across projects
   s.add_dependency "defra_ruby_alert", "~> 2.2.1"
 
