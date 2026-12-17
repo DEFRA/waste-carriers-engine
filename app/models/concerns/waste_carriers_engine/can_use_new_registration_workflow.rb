@@ -68,6 +68,7 @@ module WasteCarriersEngine
         state :payment_summary_form
         state :payment_method_confirmation_form
         state :govpay_form
+        state :payment_status_form
         state :confirm_bank_transfer_form
 
         state :registration_completed_form
@@ -260,6 +261,9 @@ module WasteCarriersEngine
           transitions from: :payment_method_confirmation_form, to: :payment_summary_form,
                       if: :payment_method_not_confirmed?
 
+          transitions from: :payment_method_confirmation_form, to: :payment_status_form,
+                      if: %i[paying_by_card? padlock_payments_enabled?]
+
           transitions from: :payment_method_confirmation_form, to: :govpay_form,
                       if: :paying_by_card?
 
@@ -276,6 +280,16 @@ module WasteCarriersEngine
                       if: :conviction_check_required?
 
           transitions from: :govpay_form, to: :registration_completed_form
+
+          transitions from: :payment_status_form,
+                      to: :registration_received_pending_govpay_payment_form,
+                      if: :pending_online_payment?
+
+          transitions from: :payment_status_form,
+                      to: :registration_received_pending_conviction_form,
+                      if: :conviction_check_required?
+
+          transitions from: :payment_status_form, to: :registration_completed_form
         end
 
         # Transitions
@@ -344,6 +358,11 @@ module WasteCarriersEngine
 
       def paying_by_card?
         temp_payment_method == "card"
+      end
+
+      def padlock_payments_enabled?
+        WasteCarriersEngine.configuration.host_is_back_office? &&
+          FeatureToggle.active?(:enable_padlock_payments)
       end
 
       def payment_method_not_confirmed?
