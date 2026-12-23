@@ -6,15 +6,22 @@ module WasteCarriersEngine
     include UnsubmittableForm
     include CanAddDebugLogging
 
+    GOVPAY_REQUEST_TIMEOUT = 2.minutes
+
     def new
-      super(GovpayForm, "govpay_form")
+      return unless super(GovpayForm, "govpay_form")
 
       payment_info = prepare_for_payment
       DetailedLogger.warn "payment_info: #{payment_info}"
 
-      if payment_info == :error
+      case payment_info
+      when :error
+        @transient_registration.unset(:temp_govpay_requested_at)
         flash[:error] = I18n.t(".waste_carriers_engine.govpay_forms.new.setup_error")
         go_back
+      when :in_progress
+        response.headers["Refresh"] = "2"
+        render :in_progress
       else
         govpay_next_url = payment_info[:url]
         # Store the URL in case the form is reloaded
@@ -73,10 +80,26 @@ module WasteCarriersEngine
     def prepare_for_payment
       # Don't call govpay if a payment is already in progress
       return { url: @transient_registration.temp_govpay_next_url } if govpay_payment_in_progress?
+      return :in_progress unless mark_govpay_payment_requested
 
+      create_govpay_payment
+    end
+
+    def create_govpay_payment
       @transient_registration.prepare_for_payment(:govpay, current_user)
       govpay_service = GovpayPaymentService.new(@transient_registration, order, current_user)
       govpay_service.prepare_for_payment
+    rescue StandardError
+      @transient_registration.unset(:temp_govpay_requested_at)
+      raise
+    end
+
+    def mark_govpay_payment_requested
+      TransientRegistration
+        .where(_id: @transient_registration.id)
+        .any_of({ temp_govpay_requested_at: nil }, { :temp_govpay_requested_at.lt => GOVPAY_REQUEST_TIMEOUT.ago })
+        .update("$set" => { temp_govpay_requested_at: Time.current }, "$unset" => { temp_govpay_next_url: "" })
+        .modified_count == 1
     end
 
     def respond_to_acceptable_payment(action)
@@ -100,6 +123,7 @@ module WasteCarriersEngine
       DetailedLogger.warn "Responding to unsuccessful payment, action #{action}, TR valid: #{valid}"
       return unless valid
 
+      @transient_registration.unset(:temp_govpay_requested_at)
       govpay_callback_service = create_govpay_callback_service(action)
 
       if govpay_callback_service.process_payment

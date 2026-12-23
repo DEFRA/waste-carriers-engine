@@ -66,6 +66,59 @@ module WasteCarriersEngine
           end
         end
 
+        context "when a second request arrives during the Govpay request" do
+          let(:second_session) { open_session }
+
+          before do
+            second_request_sent = false
+
+            stub_request(:post, %r{/payments\z}).to_return do
+              unless second_request_sent
+                second_request_sent = true
+                second_session.get new_govpay_form_path(token)
+              end
+
+              { status: 200, body: File.read("./spec/fixtures/files/govpay/create_payment_created_response.json") }
+            end
+
+            get new_govpay_form_path(token)
+          end
+
+          it "creates only one Govpay payment" do
+            expect(a_request(:post, %r{/payments\z})).to have_been_made.once
+          end
+
+          it "shows the in progress page to the second request" do
+            expect(second_session.response.body).to include("Setting up your payment")
+          end
+        end
+
+        context "when a payment has just been requested" do
+          before do
+            transient_registration.update(temp_govpay_requested_at: Time.current)
+            get new_govpay_form_path(token)
+          end
+
+          it "shows the in progress page" do
+            expect(response.body).to include("Setting up your payment")
+          end
+
+          it "refreshes the page" do
+            expect(response.headers["Refresh"]).to eq("2")
+          end
+        end
+
+        context "when a previous request has expired" do
+          before do
+            transient_registration.update(temp_govpay_requested_at: 3.minutes.ago)
+            get new_govpay_form_path(token)
+          end
+
+          it "redirects to govpay" do
+            expect(response.location).to include("https://www.payments.service.gov.uk")
+          end
+        end
+
         context "when a previous payment was cancelled or failed" do
           let(:payment_details_service) { instance_double(GovpayPaymentDetailsService) }
 
@@ -87,6 +140,17 @@ module WasteCarriersEngine
             it "redirects to govpay" do
               get new_govpay_form_path(token)
               expect(response.location).to include("https://www.payments.service.gov.uk")
+            end
+
+            it "clears the previous govpay url before calling govpay" do
+              next_url_during_request = :not_requested
+              stub_request(:post, %r{/payments\z}).to_return do
+                next_url_during_request = transient_registration.reload.temp_govpay_next_url
+                { status: 200, body: File.read("./spec/fixtures/files/govpay/create_payment_created_response.json") }
+              end
+
+              get new_govpay_form_path(token)
+              expect(next_url_during_request).to be_nil
             end
           end
 
@@ -136,6 +200,22 @@ module WasteCarriersEngine
           it "redirects to payment_summary_form" do
             get new_govpay_form_path(token)
             expect(response).to redirect_to(new_payment_summary_form_path(token))
+          end
+
+          it "clears temp_govpay_requested_at" do
+            get new_govpay_form_path(token)
+            expect(transient_registration.reload.temp_govpay_requested_at).to be_nil
+          end
+        end
+
+        context "when building the finance details raises an error" do
+          before do
+            allow(BuildRenewalFinanceDetailsService).to receive(:run).and_raise(StandardError)
+          end
+
+          it "clears temp_govpay_requested_at" do
+            get new_govpay_form_path(token)
+            expect(transient_registration.reload.temp_govpay_requested_at).to be_nil
           end
         end
       end
@@ -306,6 +386,12 @@ module WasteCarriersEngine
             let(:govpay_status) { Payment::STATUS_CANCELLED }
 
             it_behaves_like "payment is unsuccessful but no error"
+
+            it "clears temp_govpay_requested_at" do
+              transient_registration.update(temp_govpay_requested_at: Time.current)
+              get payment_callback_govpay_forms_path(token, order.payment_uuid)
+              expect(transient_registration.reload.temp_govpay_requested_at).to be_nil
+            end
           end
 
           context "with failure status" do

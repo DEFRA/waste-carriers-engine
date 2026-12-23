@@ -10,7 +10,12 @@ en:
       failure:
         invalid_response: "Invalid Govay failure response"
         message: "Your payment has been refused. Please try again or select a different payment method."
+      in_progress:
+        heading: "Setting up your payment"
+        message: "This page will refresh automatically."
+        continue_link: "Continue to payment"
       new:
+        title: "Setting up your payment"
         setup_error: "An error has occurred when preparing for your payment. Please try again or select a different payment method."
       pending:
         invalid_response: "Invalid Govpay pending response"
