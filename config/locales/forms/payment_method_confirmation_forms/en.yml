@@ -13,6 +13,8 @@ en:
           "no": "No"
         error_heading: Something is wrong
         next_button: Continue
+      create:
+        padlock_error: The payment could not be sent to Padlock. Please try again or select a different payment method.
   activemodel:
     errors:
       models:

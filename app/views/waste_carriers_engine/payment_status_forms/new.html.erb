@@ -1,0 +1,17 @@
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <%= render("waste_carriers_engine/shared/payment_errors") %>
+
+    <h1 class="govuk-heading-l"><%= t(".heading") %></h1>
+    <p class="govuk-body"><%= t(".instructions") %></p>
+
+    <div class="govuk-button-group">
+      <%= button_to t(".check_button"),
+                    check_payment_status_forms_path(token: @payment_status_form.token, uuid: @order.payment_uuid),
+                    class: "govuk-button" %>
+      <%= button_to t(".cancel_button"),
+                    cancel_payment_status_forms_path(token: @payment_status_form.token, uuid: @order.payment_uuid),
+                    class: "govuk-button govuk-button--secondary" %>
+    </div>
+  </div>
+</div>
