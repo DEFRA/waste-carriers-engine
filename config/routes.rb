@@ -2,6 +2,8 @@
 
 # rubocop:disable-next Metrics/BlockLength
 WasteCarriersEngine::Engine.routes.draw do
+  get "api/v1/docs", to: redirect { |_params, request| "#{request.path}/" }
+
   resources :start_forms,
             only: %i[new create],
             path: "start",

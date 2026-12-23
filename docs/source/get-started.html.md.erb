@@ -1,0 +1,39 @@
+---
+title: Get started
+weight: 20
+---
+
+# Get started
+
+## Base URL
+
+All API requests use this base URL:
+
+```
+<%= config[:tech_docs][:host] %>/fo/api/v1
+```
+
+## Requests and responses
+
+Responses are in JSON.
+
+## Authentication
+
+Include your bearer token in the `Authorization` header of every request:
+
+```
+Authorization: Bearer YOUR_TOKEN
+```
+
+If the token is missing or invalid, the API returns a `401` response.
+
+## Make your first request
+
+Get a registration by its registration number:
+
+```
+curl <%= config[:tech_docs][:host] %>/fo/api/v1/registrations/CBDU1234 \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+See the [API reference](API-reference.html) for the full response.

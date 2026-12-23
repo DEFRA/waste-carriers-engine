@@ -1,0 +1,49 @@
+# Host to use for canonical URL generation (without trailing slash)
+host: https://wastecarriersregistration.service.gov.uk
+
+# Header-related options
+product_name:
+show_govuk_logo: true
+service_name: Waste Carriers Registration
+service_link: 
+phase: Beta
+
+# Links to show on right-hand-side of header
+header_links:
+
+#These can be used to add custom classes to the GOV.UK header, footer and service navigation components. You can find more detail about these on the component documentation at:
+#https://design-system.service.gov.uk/components/header/
+#https://design-system.service.gov.uk/components/service-navigation/
+#https://design-system.service.gov.uk/components/footer/
+
+headerContainerClasses:
+headerClasses:
+navigationContainerClasses:
+navigationClasses:
+footerContainerClasses:
+footerClasses:
+
+# Enables search functionality. This indexes pages only and is not recommended for single-page sites.
+enable_search: false
+
+# Tracking ID from Google Analytics (e.g. UA-XXXX-Y)
+ga_tracking_id:
+
+# Enable multipage navigation in the sidebar
+multipage_nav: true
+
+# Enable collapsible navigation in the sidebar
+collapsible_nav: true
+
+# Table of contents depth – how many levels to include in the table of contents.
+# If your ToC is too long, reduce this number and we'll only show higher-level
+# headings.
+max_toc_heading_level: 3
+
+# Prevent robots from indexing (e.g. whilst in development)
+prevent_indexing: true
+
+show_contribution_banner: false
+github_repo: DEFRA/waste-carriers-engine
+github_branch: main
+api_path: ./openapi/waste-carriers-api.yaml

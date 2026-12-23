@@ -90,3 +90,29 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # This is provided automatically by GitHub
           SONAR_TOKEN: ${{ secrets.RUBY_SONAR_TOKEN }} # This needs to be set in your repo; settings -> secrets
+
+  api-docs:
+    runs-on: ubuntu-24.04
+    env:
+      BUNDLE_GEMFILE: ${{ github.workspace }}/docs/Gemfile
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Install Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Build API docs
+        working-directory: docs
+        run: bundle exec middleman build
+
+      - name: Check built API docs are up to date
+        run: |
+          if [ -n "$(git status --porcelain -- public/fo/api/v1/docs)" ]; then
+            git status --short -- public/fo/api/v1/docs
+            echo "The built API docs are out of date. Run 'bundle exec middleman build' in docs/ and commit the result."
+            exit 1
+          fi
